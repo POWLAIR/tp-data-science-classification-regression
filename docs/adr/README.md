@@ -1,6 +1,11 @@
 # Architecture Decision Records
 
-Cette dossier contient les **ADR** (Architecture Decision Records) du projet. Chaque ADR documente une décision technique significative au moment où elle a été prise, avec son contexte et ses alternatives.
+Ce dossier contient les **ADR** (Architecture Decision Records) du projet. Chaque ADR documente une décision technique significative, avec son contexte et ses alternatives.
+
+Les ADR sont répartis sur **deux rendus indépendants** :
+
+- **Rendu 1** — Classification & régression (`sujet.md`)
+- **Rendu 2** — Série temporelle univariée (`ML_EFREI_SERIE_TEMPORELLE.ipynb`)
 
 ## Format
 
@@ -11,7 +16,7 @@ Chaque ADR suit la structure minimale :
 3. **Alternatives envisagées** — les autres options et pourquoi elles ont été écartées
 4. **Conséquences** — les impacts positifs et négatifs acceptés
 
-## Index
+## Index — Rendu 1 (Classification & Régression)
 
 | N° | Titre | Statut |
 |---|---|---|
@@ -20,10 +25,18 @@ Chaque ADR suit la structure minimale :
 | [0003](0003-split-chronologique-co2.md) | Split chronologique plutôt qu'aléatoire sur la série Co2 | Accepté |
 | [0004](0004-trois-scalers-au-lieu-de-pipeline.md) | Comparer les 3 scalers en boucle plutôt que via un `Pipeline` unique | Accepté |
 
+## Index — Rendu 2 (Série temporelle)
+
+| N° | Titre | Statut |
+|---|---|---|
+| [0005](0005-diff-manuelle-arma-d0.md) | Différenciation manuelle puis ARMA avec d = 0 fixe | Accepté |
+| [0006](0006-frequence-ms-statsmodels.md) | Fréquence mensuelle explicite (`MS`) pour statsmodels | Accepté |
+| [0007](0007-selection-aic-convergence.md) | Sélection AIC parmi les modèles convergés uniquement | Accepté |
+
 ## Pourquoi des ADR ?
 
 Comme rappelé dans le cours TP6 (déploiement / documentation / soutenabilité) :
 
 > Sans ADR, les décisions techniques deviennent des faits accomplis dont personne ne se souvient pourquoi ils ont été pris. La section "alternatives envisagées" est la plus précieuse — elle évite que des équipes futures réinventent les mêmes discussions.
 
-Ici, les ADR documentent des choix de modélisation qui pourraient sembler arbitraires si on lit seulement les notebooks (pourquoi tel split, pourquoi telle suppression, pourquoi pas un Pipeline…).
+Les numéros 0001–0004 concernent exclusivement le **Rendu 1** ; les numéros 0005–0007 concernent exclusivement le **Rendu 2**. La numérotation continue évite les collisions si de nouveaux ADR sont ajoutés plus tard.

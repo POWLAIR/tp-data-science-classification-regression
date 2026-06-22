@@ -2,7 +2,7 @@
 
 - **Date :** 2026-05-19
 - **Statut :** Accepté
-- **Périmètre :** Notebook `Régression` (dataset `Co2.csv`)
+- **Périmètre :** Rendu 1 — Notebook `Régression` (dataset `Co2.csv`)
 
 ## Contexte
 

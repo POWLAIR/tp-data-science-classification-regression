@@ -2,7 +2,7 @@
 
 - **Date :** 2026-05-19
 - **Statut :** Accepté
-- **Périmètre :** Les deux notebooks (`Classification` et `Régression`)
+- **Périmètre :** Rendu 1 — Notebooks `Classification` et `Régression`
 
 ## Contexte
 

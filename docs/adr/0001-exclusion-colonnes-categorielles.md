@@ -2,7 +2,7 @@
 
 - **Date :** 2026-05-19
 - **Statut :** Accepté
-- **Périmètre :** Notebook `Classification` (dataset `Employee.csv`)
+- **Périmètre :** Rendu 1 — Notebook `Classification` (dataset `Employee.csv`)
 
 ## Contexte
 
