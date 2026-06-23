@@ -11,7 +11,7 @@ Ce dépôt regroupe **trois rendus indépendants** :
 |---|---|---|---|
 | **Rendu 1** | Classification & régression (`docs/sujet/sujet.md`) | [`dist/TP_DS_CLAVERIE_Paul_Rendu1.zip`](dist/TP_DS_CLAVERIE_Paul_Rendu1.zip) | 2 fichiers `.ipynb` |
 | **Rendu 2** | Série temporelle univariée (`docs/sujet/ML_EFREI_SERIE_TEMPORELLE.ipynb`) | [`dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip`](dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip) | 1 fichier `.ipynb` |
-| **CC2** | Série temporelle météo & segmentation de fraude (`docs/sujet/CC2_sujet.md`) | [`dist/TP_DS_CLAVERIE_Paul_CC2.zip`](dist/TP_DS_CLAVERIE_Paul_CC2.zip) | 2 fichiers `.ipynb` |
+| **Rendu 3** | Série temporelle météo & segmentation de fraude (`docs/sujet/CC2_sujet.md`) | [`dist/TP_DS_CLAVERIE_Paul_CC2.zip`](dist/TP_DS_CLAVERIE_Paul_CC2.zip) | 2 fichiers `.ipynb` |
 
 > Les trois rendus partagent le même environnement Python (`requirements.txt`) et la documentation des décisions (`docs/adr/`).
 
@@ -162,7 +162,7 @@ with zipfile.ZipFile('dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip', 'w', zipfi
 
 ---
 
-# CC2 — Série temporelle météo & Segmentation de fraude
+# Rendu 3 — Série temporelle météo & Segmentation de fraude
 
 > Sujet : [`docs/sujet/CC2_sujet.md`](docs/sujet/CC2_sujet.md) (transcription du PDF officiel). Barème : **20 points** (2 × 10).
 
@@ -198,20 +198,53 @@ with zipfile.ZipFile('dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip', 'w', zipfi
 
 | ADR | Décision |
 |---|---|
+| [0007](docs/adr/0007-selection-aic-convergence.md) | Meilleur modèle = AIC minimal parmi les convergés (grille Partie I) |
 | [0008](docs/adr/0008-resample-meteo-mensuel.md) | Rééchantillonnage horaire → mensuel de la série météo |
 | [0009](docs/adr/0009-kmeans-k-optimal-fraude.md) | Sélection de k par concentration de fraude (au-delà d'Elbow/silhouette) |
 | [0010](docs/adr/0010-reduction-logique-volumetrie.md) | Réduction logique de la volumétrie (toutes les fraudes + échantillon légitime) |
 
-### Barème (`CC2_sujet.md`)
+### Exigences (`CC2_sujet.md`)
 
-| Critère | Où c'est traité |
+> Le CC2 est noté **10 + 10 points** (Partie I série temporelle, Partie II segmentation). Le barème générique « classification / régression » du PDF d'en-tête ne s'applique pas à ce sujet.
+
+**Partie I — Série temporelle (10 pts)**
+
+| Exigence sujet | Section notebook |
 |---|---|
-| Préparation des données (2 pts) | Partie I §4, §6 ; Partie II §5 |
-| Nettoyage des données (2 pts) | Partie I §4 ; Partie II §4 |
-| Analyse + graphiques (2 pts) | Partie I §5, §7-9 ; Partie II §6-8 |
-| Tableau de bord technique (2 pts) | Partie I §10 ; Partie II §11 |
-| Série temporelle / prévision (10 pts) | Partie I §6-14 |
-| Segmentation / détection de fraude (10 pts) | Partie II §7-12 |
+| Chargement + sémantique des variables | §2 |
+| Audit statistique descriptif | §3 |
+| Nettoyage (manquants, doublons, continuité des dates, indexation) | §4 |
+| Corrélation globale (variables numériques) | §5 |
+| Préparation de la 4ᵉ colonne (`Temperature (C)`) | §6 |
+| Tendance, saisonnalité, bruit résiduel (décomposition) | §7 |
+| Stationnarité (ADF + différenciation) | §8 |
+| Autocorrélation globale (ACF) et partielle (PACF) | §9 |
+| Tableau de bord technique | §10 |
+| Grille `order(p, d, q)` + sélection AIC | §11 |
+| Prédiction / projection | §12 |
+| Conclusion prévisionnelle | §14 |
+
+**Partie II — Segmentation (10 pts)**
+
+| Exigence sujet | Section notebook |
+|---|---|
+| Chargement + sémantique des variables | §2 |
+| Audit statistique descriptif | §3 |
+| Nettoyage et contrôles | §4 |
+| Préparation des features (sélection, encodage, scaling) | §5 |
+| Analyse descriptive + corrélation avec `is_fraud` | §6 |
+| K-Means sur plusieurs k (Elbow + Silhouette) | §7 |
+| Sélection du k maximisant les fraudes avérées concentrées | §8 |
+| Profil du cluster de fraudeurs | §9 |
+| Extraction des fraudes probables non étiquetées | §10 |
+| Tableau de bord technique | §11 |
+| Conclusion générale | §12 |
+
+### Pièges documentés
+
+| Notebook | Section | Piège |
+|---|---|---|
+| Partie I Météo | §13 | Décomposition **multiplicative** sur série à températures négatives → composantes incohérentes |
 
 ### Exécution
 
@@ -248,7 +281,9 @@ with zipfile.ZipFile('dist/TP_DS_CLAVERIE_Paul_CC2.zip', 'w', zipfile.ZIP_DEFLAT
 ```
 dataSience/
 ├── README.md
+├── LICENSE
 ├── requirements.txt
+├── .gitignore
 ├── data/
 │   ├── Employee.csv
 │   ├── Co2.csv
@@ -295,17 +330,30 @@ dataSience/
 # Reproductibilité
 
 - `np.random.seed(42)` + `random_state=42`.
-- Validé avec `scikit-learn` 1.8, `pandas` 3.0, `numpy` 2.4–2.5, `statsmodels` 0.14.
-- Décisions documentées dans [`docs/adr/README.md`](docs/adr/README.md).
+- Validé avec `scikit-learn` 1.9, `pandas` 3.0, `numpy` 2.5, `statsmodels` 0.14.6.
+- Décisions documentées dans [`docs/adr/README.md`](docs/adr/README.md) (ADR 0001–0010).
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
 
 ---
 
 # Ressources
 
-- [scikit-learn](https://scikit-learn.org/stable/user_guide.html) — Rendu 1
-- [statsmodels — TSA](https://www.statsmodels.org/stable/tsa.html) — Rendu 2
-- [pandas](https://pandas.pydata.org/docs/user_guide/) / [seaborn](https://seaborn.pydata.org/)
-- Dataset Airline Passengers : [jbrownlee/Datasets](https://github.com/jbrownlee/Datasets/blob/master/airline-passengers.csv)
+| Rendu | Librairie / dataset |
+|---|---|
+| Rendu 1 | [scikit-learn](https://scikit-learn.org/stable/user_guide.html) |
+| Rendu 2 & CC2 Partie I | [statsmodels — TSA](https://www.statsmodels.org/stable/tsa.html) |
+| CC2 Partie II | [scikit-learn — KMeans](https://scikit-learn.org/stable/modules/clustering.html#k-means) |
+| Commun | [pandas](https://pandas.pydata.org/docs/user_guide/) / [seaborn](https://seaborn.pydata.org/) |
+
+| Dataset | Source |
+|---|---|
+| Airline Passengers | [jbrownlee/Datasets](https://github.com/jbrownlee/Datasets/blob/master/airline-passengers.csv) |
+| Weather History | Kaggle — relevés horaires Szeged (2006–2016) |
+| digital_fraud_payment | Dataset synthétique fourni pour le CC2 (`transactions_*.csv`) |
 
 ---
 
