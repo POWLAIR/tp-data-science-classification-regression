@@ -5,14 +5,15 @@
 > **Année :** 2025/2026  
 > **Enseignant :** Arnaud Cueille
 
-Ce dépôt regroupe **deux rendus indépendants** :
+Ce dépôt regroupe **trois rendus indépendants** :
 
 | Rendu | Sujet | Archive Teams | Notebooks |
 |---|---|---|---|
 | **Rendu 1** | Classification & régression (`docs/sujet/sujet.md`) | [`dist/TP_DS_CLAVERIE_Paul_Rendu1.zip`](dist/TP_DS_CLAVERIE_Paul_Rendu1.zip) | 2 fichiers `.ipynb` |
 | **Rendu 2** | Série temporelle univariée (`docs/sujet/ML_EFREI_SERIE_TEMPORELLE.ipynb`) | [`dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip`](dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip) | 1 fichier `.ipynb` |
+| **CC2** | Série temporelle météo & segmentation de fraude (`docs/sujet/CC2_sujet.md`) | [`dist/TP_DS_CLAVERIE_Paul_CC2.zip`](dist/TP_DS_CLAVERIE_Paul_CC2.zip) | 2 fichiers `.ipynb` |
 
-> Les deux rendus partagent le même environnement Python (`requirements.txt`) et la documentation des décisions (`docs/adr/`).
+> Les trois rendus partagent le même environnement Python (`requirements.txt`) et la documentation des décisions (`docs/adr/`).
 
 ---
 
@@ -161,6 +162,87 @@ with zipfile.ZipFile('dist/TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip', 'w', zipfi
 
 ---
 
+# CC2 — Série temporelle météo & Segmentation de fraude
+
+> Sujet : [`docs/sujet/CC2_sujet.md`](docs/sujet/CC2_sujet.md) (transcription du PDF officiel). Barème : **20 points** (2 × 10).
+
+## Aperçu
+
+| Notebook | Dataset | Tâche | Cible / variable | Méthode |
+|---|---|---|---|---|
+| [`notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieI_Meteo.ipynb`](notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieI_Meteo.ipynb) | `weatherHistory.csv` (96 453 relevés horaires) | Série temporelle | `Temperature (C)` (4ᵉ colonne) | Grille ARIMA(p,d,q) + SARIMA |
+| [`notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieII_Segmentation.ipynb`](notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieII_Segmentation.ipynb) | `transactions_train.csv` (300 113 transactions) | Segmentation | `is_fraud` | K-Means + détection de fraude probable |
+
+## Partie I — Analyse univariée d'une série temporelle [10 pts]
+
+- Audit + nettoyage (fuseaux mixtes → UTC naïf, doublons d'horodatage, continuité des dates).
+- Étude de la **corrélation globale** des variables numériques.
+- Sélection de la **4ᵉ colonne** (`Temperature (C)`) + **rééchantillonnage mensuel** (`MS`, ADR 0008).
+- Décomposition **additive** (saisonnalité annuelle constante, valeurs négatives).
+- **Stationnarité** : série **déjà stationnaire** (ADF p ≪ 0,05) → **d = 0** (contraste avec le Rendu 2).
+- **ACF / PACF** : cycle 12 mois, part AR d'ordre faible.
+- **Grille ARIMA(p, d, q)** automatisée (5 × 2 × 5 = 50 modèles) → meilleur par AIC : **ARIMA(2,0,2)**.
+- **Prévision 24 mois** : ARIMA (mean-reverting) vs **SARIMA (1,1,1)[12]** (capte le cycle annuel, AIC nettement inférieur).
+- Exemple non exploitable : décomposition **multiplicative** sur série à valeurs négatives.
+
+## Partie II — Analyse par segmentation [10 pts]
+
+- Audit + nettoyage (aucun manquant/doublon ; fraude ≈ 1,6 %, classe rare).
+- **Réduction logique** : toutes les fraudes + 45 000 légitimes (ADR 0010), encodage one-hot, standardisation.
+- **Elbow + Silhouette** (k = 2…9) comme analyse géométrique complémentaire.
+- **Critère métier** (ADR 0009) : k qui **maximise les fraudes avérées concentrées** dans un cluster pur → **k = 6** (pureté 98,4 %, rappel 81,6 %).
+- Profil du cluster de fraudeurs + visualisation **PCA 2D**.
+- **Extraction des fraudes probables** : application au dataset complet → **373 transactions** `is_fraud = 0` au comportement frauduleux à auditer en priorité.
+
+### ADR applicables
+
+| ADR | Décision |
+|---|---|
+| [0008](docs/adr/0008-resample-meteo-mensuel.md) | Rééchantillonnage horaire → mensuel de la série météo |
+| [0009](docs/adr/0009-kmeans-k-optimal-fraude.md) | Sélection de k par concentration de fraude (au-delà d'Elbow/silhouette) |
+| [0010](docs/adr/0010-reduction-logique-volumetrie.md) | Réduction logique de la volumétrie (toutes les fraudes + échantillon légitime) |
+
+### Barème (`CC2_sujet.md`)
+
+| Critère | Où c'est traité |
+|---|---|
+| Préparation des données (2 pts) | Partie I §4, §6 ; Partie II §5 |
+| Nettoyage des données (2 pts) | Partie I §4 ; Partie II §4 |
+| Analyse + graphiques (2 pts) | Partie I §5, §7-9 ; Partie II §6-8 |
+| Tableau de bord technique (2 pts) | Partie I §10 ; Partie II §11 |
+| Série temporelle / prévision (10 pts) | Partie I §6-14 |
+| Segmentation / détection de fraude (10 pts) | Partie II §7-12 |
+
+### Exécution
+
+```bash
+python3 scripts/build_cc2_partie1_nb.py   # optionnel : regénérer le .ipynb Partie I
+python3 scripts/build_cc2_partie2_nb.py   # optionnel : regénérer le .ipynb Partie II
+
+jupyter nbconvert --to notebook --execute --inplace \
+  notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieI_Meteo.ipynb \
+  notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieII_Segmentation.ipynb
+```
+
+Colab : importer un notebook, uploader `weatherHistory.csv` ou `transactions_train.csv`.
+
+### Archive Teams
+
+```bash
+python3 -c "
+import zipfile
+files = [
+    'notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieI_Meteo.ipynb',
+    'notebooks/TP_DS_CLAVERIE_Paul_CC2_PartieII_Segmentation.ipynb',
+]
+with zipfile.ZipFile('dist/TP_DS_CLAVERIE_Paul_CC2.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for f in files:
+        z.write(f, arcname=f.rsplit('/', 1)[-1])
+"
+```
+
+---
+
 # Structure du projet (commune)
 
 ```
@@ -168,20 +250,28 @@ dataSience/
 ├── README.md
 ├── requirements.txt
 ├── data/
-│   ├── Employee.csv              
-│   ├── Co2.csv 
-│   └── airline-passengers.csv    
+│   ├── Employee.csv
+│   ├── Co2.csv
+│   ├── airline-passengers.csv
+│   ├── weatherHistory.csv            # CC2 Partie I
+│   ├── transactions_train.csv        # CC2 Partie II
+│   └── transactions_test.csv         # CC2 Partie II
 ├── notebooks/
-│   ├── TP_DS_CLAVERIE_Paul_Classification.ipynb   
-│   ├── TP_DS_CLAVERIE_Paul_Regression.ipynb       
-│   └── TP_DS_CLAVERIE_Paul_Serie_Temporelle.ipynb 
+│   ├── TP_DS_CLAVERIE_Paul_Classification.ipynb
+│   ├── TP_DS_CLAVERIE_Paul_Regression.ipynb
+│   ├── TP_DS_CLAVERIE_Paul_Serie_Temporelle.ipynb
+│   ├── TP_DS_CLAVERIE_Paul_CC2_PartieI_Meteo.ipynb          # CC2 Partie I
+│   └── TP_DS_CLAVERIE_Paul_CC2_PartieII_Segmentation.ipynb  # CC2 Partie II
 ├── scripts/
-│   └── build_serie_temporelle_nb.py               
+│   ├── build_serie_temporelle_nb.py
+│   ├── build_cc2_partie1_nb.py                              # CC2 Partie I
+│   └── build_cc2_partie2_nb.py                              # CC2 Partie II
 ├── docs/
 │   ├── sujet/
-│   │   ├── sujet.md                               
-│   │   ├── sujet.pdf
-│   │   └── ML_EFREI_SERIE_TEMPORELLE.ipynb        
+│   │   ├── sujet.md
+│   │   ├── ML_EFREI_SERIE_TEMPORELLE.ipynb
+│   │   ├── CC2_sujet.md                                     # CC2 (transcription PDF)
+│   │   └── EFREI M1 CC2 ... (sujet).pdf
 │   └── adr/
 │       ├── README.md
 │       ├── 0001-exclusion-colonnes-categorielles.md
@@ -190,10 +280,14 @@ dataSience/
 │       ├── 0004-trois-scalers-au-lieu-de-pipeline.md
 │       ├── 0005-diff-manuelle-arma-d0.md
 │       ├── 0006-frequence-ms-statsmodels.md
-│       └── 0007-selection-aic-convergence.md
-│   └── dist/
-│       ├── TP_DS_CLAVERIE_Paul_Rendu1.zip               
-│       └── TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip     
+│       ├── 0007-selection-aic-convergence.md
+│       ├── 0008-resample-meteo-mensuel.md                   # CC2
+│       ├── 0009-kmeans-k-optimal-fraude.md                  # CC2
+│       └── 0010-reduction-logique-volumetrie.md             # CC2
+└── dist/
+    ├── TP_DS_CLAVERIE_Paul_Rendu1.zip
+    ├── TP_DS_CLAVERIE_Paul_Serie_Temporelle.zip
+    └── TP_DS_CLAVERIE_Paul_CC2.zip                          # CC2
 ```
 
 ---
